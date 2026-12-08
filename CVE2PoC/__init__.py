@@ -634,6 +634,8 @@ def main():
                         )
                     else:
                         cve_record["kev"] = "No"
+                else:
+                    cve_record["kev"] = "N/A"
                 rprint(display_cve_info(cve_record))
 
             # Display additional information if description flag was specified
