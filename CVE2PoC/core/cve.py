@@ -20,6 +20,18 @@ def download_cisa_kev():
     if known_exploited_vulnerabilities.status_code == 200:
         kevs = known_exploited_vulnerabilities.json()["vulnerabilities"]
         return kevs
+    # CISA's WAF is blocking automated requests (see https://github.com/0liverFlow/CVE2PoC/issues/3)
+    elif known_exploited_vulnerabilities.status_code == 403:
+        # To deal with that, CVE2Poc uses CISA GitHub mirror (https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json) as a fallback
+        known_exploited_vulnerabilities = requests.get(
+            "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json",
+            headers={"User-Agent": get_user_agent()},
+        )
+        if known_exploited_vulnerabilities.status_code == 200:
+                kevs = known_exploited_vulnerabilities.json()["vulnerabilities"]
+                return kevs
+        else:
+            return None
     else:
         return None
 
@@ -31,9 +43,10 @@ def is_kev(kevs, cve_id):
     :param cve_id: The CVE ID specified by the user
     :param kevs: A dictionary containing KEVs
     """
-    for kev in kevs:
-        if cve_id.upper() == kev["cveID"]:
-            return "Yes", kev
+    if kevs is not None:
+        for kev in kevs:
+            if cve_id.upper() == kev["cveID"]:
+                return "Yes", kev
     return "No", None
 
 
